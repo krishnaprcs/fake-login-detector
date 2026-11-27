@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% block title %}Spot the Fake Login Quiz — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="text-center mb-4">
+    <span class="cyber-pill mb-2">
+      <i class="fa-solid fa-brain"></i>Interactive Cybersecurity Challenge
+    </span>
+    <h1 class="display-6 fw-bold">Spot the Fake Login URL</h1>
+    <p class="text-muted-cyber mx-auto" style="max-width: 680px;">
+      Test your phishing awareness across 6 real-world scenarios. Decide whether each login URL looks
+      legitimate or deceptive—and learn the exact indicator to watch for.
+    </p>
+  </div>
+
+  <div class="row justify-content-center">
+    <div class="col-lg-9">
+      <div id="quizApp" class="glass-card p-4 p-md-5">
+        <!-- Progress Header -->
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+          <span id="quizProgressLabel" class="small text-neon fw-semibold">Question 1 of 6</span>
+          <span id="quizScoreLabel" class="badge bg-info bg-opacity-10 text-neon border border-info border-opacity-25">
+            Score: 0 / 0
+          </span>
+        </div>
+        <div class="progress bg-dark mb-4" style="height: 8px;">
+          <div id="quizProgressBar" class="progress-bar bg-info" style="width: 16%;"></div>
+        </div>
+
+        <!-- Question Body -->
+        <div id="quizQuestionArea">
+          <div class="small text-muted-cyber mb-2" id="quizScenarioContext">Scenario</div>
+          <div class="url-display fs-6 mb-4" id="quizUrlDisplay">https://example.com/login</div>
+
+          <div class="row g-3 mb-4" id="quizOptions">
+            <div class="col-sm-6">
+              <button type="button" class="btn btn-outline-success w-100 py-3 fw-semibold quiz-choice-btn" data-choice="safe">
+                <i class="fa-solid fa-shield-check me-2"></i>Legitimate Login URL
+              </button>
+            </div>
+            <div class="col-sm-6">
+              <button type="button" class="btn btn-outline-danger w-100 py-3 fw-semibold quiz-choice-btn" data-choice="phish">
+                <i class="fa-solid fa-skull-crossbones me-2"></i>Fake / Phishing URL
+              </button>
+            </div>
+          </div>
+
+          <!-- Instant Feedback Box -->
+          <div id="quizFeedback" class="d-none p-3 rounded-3 mb-3"></div>
+
+          <div class="d-flex justify-content-end">
+            <button type="button" id="quizNextBtn" class="btn btn-cyber d-none">
+              Next Question <i class="fa-solid fa-arrow-right ms-2"></i>
+            </button>
+          </div>
+        </div>
+
+        <!-- Final Summary Area -->
+        <div id="quizSummaryArea" class="d-none text-center py-3">
+          <div class="icon-box mx-auto mb-3" style="width: 64px; height: 64px; font-size: 1.7rem;">
+            <i class="fa-solid fa-trophy"></i>
+          </div>
+          <h2 class="h3 fw-bold mb-2">Quiz Complete!</h2>
+          <p id="quizFinalText" class="lead text-muted-cyber mb-4"></p>
+          <div class="d-flex justify-content-center gap-3 flex-wrap">
+            <button type="button" id="quizRestartBtn" class="btn btn-cyber">
+              <i class="fa-solid fa-rotate-right me-2"></i>Retake Quiz
+            </button>
+            <a href="{{ url_for('index') }}" class="btn btn-cyber-outline">
+              <i class="fa-solid fa-magnifying-glass me-2"></i>Try the Live Scanner
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

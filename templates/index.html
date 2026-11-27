@@ -1,0 +1,365 @@
+{% extends "base.html" %}
+{% block title %}PhishGuard — Fake Login Page Awareness Detector{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Hero & URL Scanner Section -->
+  <section class="py-4 py-lg-5">
+    <div class="row justify-content-center">
+      <div class="col-lg-10 col-xl-9 text-center">
+        <span class="cyber-pill mb-3">
+          <i class="fa-solid fa-shield-virus"></i>
+          Defensive URL Risk Analyzer &amp; Phishing Awareness Platform
+        </span>
+        <h1 class="display-5 fw-bold mb-3">
+          Detect <span class="text-neon">Fake Login Pages</span> Before You Enter Credentials
+        </h1>
+        <p class="lead text-muted-cyber mb-4 mx-auto" style="max-width: 720px;">
+          Paste any suspicious login link to inspect HTTPS status, IP masking, brand impersonation,
+          URL shorteners, subdomain nesting, and phishing threat indicators — safely without visiting the page.
+        </p>
+      </div>
+    </div>
+
+    <!-- Main Scanner Card with Mode Tabs -->
+    <div class="row justify-content-center mt-2">
+      <div class="col-lg-10 col-xl-9">
+        <div class="scanner-box p-4 p-md-5">
+          <!-- Mode Tabs -->
+          <ul class="nav nav-pills scanner-tabs gap-2 mb-4" id="scannerModeTabs" role="tablist">
+            <li class="nav-item" role="presentation">
+              <button class="nav-link active" id="tab-single" data-bs-toggle="pill" data-bs-target="#pane-single" type="button" role="tab">
+                <i class="fa-solid fa-crosshairs me-2"></i>Single URL Scan
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-bulk" data-bs-toggle="pill" data-bs-target="#pane-bulk" type="button" role="tab">
+                <i class="fa-solid fa-layer-group me-2"></i>Bulk Scan (Up to 10)
+              </button>
+            </li>
+            <li class="nav-item" role="presentation">
+              <button class="nav-link" id="tab-extractor" data-bs-toggle="pill" data-bs-target="#pane-extractor" type="button" role="tab">
+                <i class="fa-solid fa-envelope-open-text me-2"></i>Message Link Extractor
+              </button>
+            </li>
+          </ul>
+
+          <div class="tab-content">
+            <!-- Tab 1: Single URL Scanner -->
+            <div class="tab-pane fade show active" id="pane-single" role="tabpanel">
+              <form id="scanForm" action="{{ url_for('scan_url') }}" method="POST" novalidate>
+                <label for="urlInput" class="form-label fw-semibold mb-2">
+                  <i class="fa-solid fa-link text-neon me-2"></i>Target Website URL
+                </label>
+                <div class="input-group url-input-group">
+                  <span class="input-group-text"><i class="fa-solid fa-globe"></i></span>
+                  <input
+                    type="text"
+                    id="urlInput"
+                    name="url"
+                    class="form-control url-field font-mono"
+                    placeholder="https://example.com/login"
+                    value="{{ entered_url or '' }}"
+                    autocomplete="off"
+                    spellcheck="false"
+                    required
+                  />
+                  <button type="submit" class="btn btn-cyber px-4">
+                    <i class="fa-solid fa-radar me-2"></i>Scan Website
+                  </button>
+                </div>
+                <div class="d-flex flex-wrap justify-content-between align-items-center mt-3 gap-2">
+                  <small class="text-muted-cyber">
+                    <i class="fa-solid fa-lock text-success me-1"></i>
+                    Passive analysis only — never connects to the target login page or stores passwords.
+                  </small>
+                  <small class="text-muted-cyber">
+                    Results are heuristic estimates (0–100).
+                  </small>
+                </div>
+              </form>
+
+              <!-- Sample URLs for Quick Testing -->
+              <div class="mt-4 pt-3 border-top border-secondary border-opacity-25">
+                <div class="small text-muted-cyber fw-semibold mb-2">
+                  <i class="fa-solid fa-flask text-neon me-1"></i>Try Sample URLs (Click to Populate):
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                  {% for sample in sample_urls %}
+                    <button
+                      type="button"
+                      class="sample-chip d-inline-flex align-items-center gap-2"
+                      data-sample-url="{{ sample.url }}"
+                    >
+                      <span class="badge bg-{{ sample.badge_class }} bg-opacity-25 text-{{ sample.badge_class }} border border-{{ sample.badge_class }} border-opacity-50">
+                        {{ sample.badge }}
+                      </span>
+                      <span class="font-mono small">{{ sample.label }}</span>
+                    </button>
+                  {% endfor %}
+                </div>
+              </div>
+            </div>
+
+            <!-- Tab 2: Bulk URL Scanner -->
+            <div class="tab-pane fade" id="pane-bulk" role="tabpanel">
+              <form id="bulkScanForm" action="{{ url_for('bulk_scan') }}" method="POST">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                  <label for="bulkUrlsInput" class="form-label fw-semibold mb-0">
+                    <i class="fa-solid fa-list text-neon me-2"></i>Paste Multiple URLs (One Per Line, Max 10)
+                  </label>
+                  <button type="button" id="fillSampleBatchBtn" class="btn btn-cyber-outline btn-sm">
+                    <i class="fa-solid fa-wand-magic-sparkles me-1"></i>Load Sample Batch
+                  </button>
+                </div>
+                <textarea
+                  id="bulkUrlsInput"
+                  name="urls"
+                  rows="5"
+                  class="form-control cyber-textarea font-mono mb-3"
+                  placeholder="https://example.com/login&#10;http://bit.ly/3xAccountLogin&#10;https://paypa1-secure-verify.tk/signin"
+                  required
+                ></textarea>
+                <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                  <small class="text-muted-cyber">
+                    Compare risk scores side-by-side in a unified table.
+                  </small>
+                  <button type="submit" class="btn btn-cyber">
+                    <i class="fa-solid fa-layer-group me-2"></i>Scan All URLs
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Tab 3: Message Link Extractor -->
+            <div class="tab-pane fade" id="pane-extractor" role="tabpanel">
+              <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                <label for="messageTextInput" class="form-label fw-semibold mb-0">
+                  <i class="fa-solid fa-shield-cat text-neon me-2"></i>Paste Suspicious SMS, Email, or Chat Message
+                </label>
+                <button type="button" id="fillSampleMessageBtn" class="btn btn-cyber-outline btn-sm">
+                  <i class="fa-solid fa-envelope me-1"></i>Load Sample Phishing SMS
+                </button>
+              </div>
+              <textarea
+                id="messageTextInput"
+                rows="4"
+                class="form-control cyber-textarea mb-3"
+                placeholder="Example: Urgent! Your bank account is suspended. Verify immediately at http://192.168.1.50/paypal-verify-account/login.php"
+              ></textarea>
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <small class="text-muted-cyber">
+                  Safely extracts embedded links without clicking or opening them.
+                </small>
+                <button type="button" id="extractLinksBtn" class="btn btn-cyber">
+                  <i class="fa-solid fa-magnifying-glass me-2"></i>Extract Links
+                </button>
+              </div>
+
+              <!-- Extracted Links Output -->
+              <div id="extractedLinksContainer" class="mt-4 d-none">
+                <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+                  <span class="small fw-semibold text-neon" id="extractedLinksCount"></span>
+                  <form id="scanExtractedBulkForm" action="{{ url_for('bulk_scan') }}" method="POST" class="d-inline">
+                    <input type="hidden" name="urls" id="extractedBulkHiddenInput" />
+                    <button type="submit" class="btn btn-cyber btn-sm">
+                      <i class="fa-solid fa-radar me-1"></i>Scan All Extracted Links
+                    </button>
+                  </form>
+                </div>
+                <div id="extractedLinksList" class="d-flex flex-column gap-2"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Live Scan Summary Counters -->
+    <div class="row justify-content-center mt-4 g-3">
+      <div class="col-6 col-md-2">
+        <div class="glass-card p-3 text-center">
+          <div class="fs-4 fw-bold text-neon">{{ stats.total }}</div>
+          <div class="small text-muted-cyber">Total Scans</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="glass-card p-3 text-center">
+          <div class="fs-4 fw-bold text-success">{{ stats.low_risk }}</div>
+          <div class="small text-muted-cyber">Low Risk</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="glass-card p-3 text-center">
+          <div class="fs-4 fw-bold text-warning">{{ stats.suspicious }}</div>
+          <div class="small text-muted-cyber">Suspicious</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="glass-card p-3 text-center">
+          <div class="fs-4 fw-bold text-danger">{{ stats.high_risk }}</div>
+          <div class="small text-muted-cyber">High Risk</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cybersecurity Awareness Banner -->
+  <section class="py-4">
+    <div class="glass-card p-4 p-md-5 border-info border-opacity-25">
+      <div class="row align-items-center g-4">
+        <div class="col-lg-8">
+          <span class="badge bg-info bg-opacity-10 text-neon border border-info border-opacity-25 mb-2">
+            CYBERSECURITY AWARENESS
+          </span>
+          <h2 class="h3 fw-bold mb-2">Why Fake Login Pages Fool Even Careful Users</h2>
+          <p class="text-muted-cyber mb-3">
+            Modern phishing kits clone real banking, email, and cloud sign-in screens pixel-for-pixel—and often
+            even display a valid <strong class="text-white">HTTPS padlock</strong>. The clearest clue is almost
+            always hidden inside the URL structure itself.
+          </p>
+          <a href="{{ url_for('awareness') }}" class="btn btn-cyber-outline px-3 py-2">
+            <i class="fa-solid fa-book-open-reader me-2"></i>Read Phishing Awareness Guide
+          </a>
+        </div>
+        <div class="col-lg-4">
+          <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+            <div class="small text-muted-cyber mb-2 fw-semibold">Spot the Difference:</div>
+            <div class="small font-mono text-success mb-2">
+              <i class="fa-solid fa-circle-check me-1"></i>https://accounts.google.com/signin
+            </div>
+            <div class="small font-mono text-danger">
+              <i class="fa-solid fa-circle-xmark me-1"></i>https://accounts.google.com.verify-id.tk/login
+            </div>
+            <div class="small text-muted-cyber mt-2">
+              Notice the true registered domain is <code class="text-danger">verify-id.tk</code>, not <code class="text-success">google.com</code>.
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="py-4">
+    <div class="text-center mb-4">
+      <h2 class="h3 fw-bold">How It Works</h2>
+      <p class="text-muted-cyber">Four passive inspection stages without touching suspicious servers</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="fa-solid fa-filter"></i></div>
+          <h3 class="h5 fw-bold">1. Input Validation</h3>
+          <p class="small text-muted-cyber mb-0">
+            Sanitizes URL syntax, blocks unsafe schemes like <code>javascript:</code> or <code>file:</code>, and enforces SSRF boundaries.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="fa-solid fa-diagram-project"></i></div>
+          <h3 class="h5 fw-bold">2. Domain Parsing</h3>
+          <p class="small text-muted-cyber mb-0">
+            Separates subdomain, registered domain, and TLD to expose brand spoofing and excessive subdomain nesting.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="fa-solid fa-microscope"></i></div>
+          <h3 class="h5 fw-bold">3. Heuristic Checks</h3>
+          <p class="small text-muted-cyber mb-0">
+            Scores HTTPS usage, raw IP literals, URL shorteners, lookalike typosquatting, lure keywords, and threat intel.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="icon-box mb-3"><i class="fa-solid fa-gauge-high"></i></div>
+          <h3 class="h5 fw-bold">4. Risk Report</h3>
+          <p class="small text-muted-cyber mb-0">
+            Generates a 0–100 risk gauge, classification (Low, Suspicious, High Risk), actionable guidance, and PDF export.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Key Features Section -->
+  <section class="py-4">
+    <div class="text-center mb-4">
+      <h2 class="h3 fw-bold">Security Analysis Capabilities</h2>
+      <p class="text-muted-cyber">Built for cybersecurity students, analysts, and everyday web users</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box icon-box-success"><i class="fa-solid fa-lock"></i></div>
+            <h3 class="h6 fw-bold mb-0">HTTPS &amp; Port Verification</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Flags unencrypted HTTP login links and unusual port configurations while educating users on TLS limits.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box icon-box-danger"><i class="fa-solid fa-network-wired"></i></div>
+            <h3 class="h6 fw-bold mb-0">IP &amp; SSRF Guard</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Detects IPv4, IPv6, decimal, and hex IP obfuscation as well as private/loopback network targets.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box icon-box-warning"><i class="fa-solid fa-spell-check"></i></div>
+            <h3 class="h6 fw-bold mb-0">Typosquatting &amp; Brand Lures</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Catches lookalikes such as <code>paypa1</code>, Punycode <code>xn--</code> homographs, and credential-harvesting keywords.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box"><i class="fa-solid fa-compress"></i></div>
+            <h3 class="h6 fw-bold mb-0">URL Shortener Detection</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Identifies masked destinations from services like <code>bit.ly</code>, <code>tinyurl.com</code>, and <code>cutt.ly</code>.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box"><i class="fa-solid fa-database"></i></div>
+            <h3 class="h6 fw-bold mb-0">SQLite Scan History</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Logs past URL scans locally with automatic credential redaction and one-click history clearing.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-4">
+        <div class="glass-card glass-card-hover p-4 h-100">
+          <div class="d-flex align-items-center gap-3 mb-2">
+            <div class="icon-box"><i class="fa-solid fa-file-pdf"></i></div>
+            <h3 class="h6 fw-bold mb-0">PDF &amp; Clipboard Reports</h3>
+          </div>
+          <p class="small text-muted-cyber mb-0">
+            Export any scan breakdown to a downloadable PDF document or copy structured findings in one click.
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+{% endblock %}

@@ -1,0 +1,261 @@
+{% extends "base.html" %}
+{% block title %}Scan Result ({{ scan.risk_classification }}) — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <!-- Top Action Bar -->
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4 no-print">
+    <div>
+      <a href="{{ url_for('index') }}" class="btn btn-cyber-outline btn-sm">
+        <i class="fa-solid fa-arrow-left me-2"></i>Scan Another URL
+      </a>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <button type="button" id="copyReportBtn" class="btn btn-cyber-outline btn-sm">
+        <i class="fa-regular fa-copy me-2"></i>Copy Report
+      </button>
+      <a href="{{ url_for('download_json', scan_id=scan.id) }}" class="btn btn-cyber-outline btn-sm">
+        <i class="fa-solid fa-code me-2"></i>Export JSON
+      </a>
+      <a href="{{ url_for('download_pdf', scan_id=scan.id) }}" class="btn btn-cyber btn-sm">
+        <i class="fa-solid fa-file-pdf me-2"></i>Download PDF Report
+      </a>
+    </div>
+  </div>
+
+  <!-- Summary Overview Card -->
+  <div class="glass-card p-4 p-lg-5 mb-4">
+    <div class="row align-items-center g-4">
+      <!-- Circular Gauge -->
+      <div class="col-md-4 text-center">
+        <div class="risk-gauge-wrapper">
+          <svg class="risk-gauge-svg" viewBox="0 0 180 180" aria-label="Risk score gauge">
+            <circle class="risk-gauge-track" cx="90" cy="90" r="78"></circle>
+            <circle
+              id="riskGaugeProgress"
+              class="risk-gauge-progress stroke-{{ scan.risk_color }}"
+              cx="90"
+              cy="90"
+              r="78"
+              data-score="{{ scan.risk_score }}"
+            ></circle>
+          </svg>
+          <div class="risk-gauge-center">
+            <div class="risk-score-number text-{{ scan.risk_color }}">{{ scan.risk_score }}</div>
+            <div class="small text-muted-cyber">/ 100 Risk</div>
+          </div>
+        </div>
+        <div class="mt-3">
+          <span class="badge badge-risk-{{ scan.risk_color }} px-3 py-2 fs-6 rounded-pill">
+            {% if scan.risk_color == 'success' %}
+              <i class="fa-solid fa-shield-check me-1"></i>
+            {% elif scan.risk_color == 'warning' %}
+              <i class="fa-solid fa-triangle-exclamation me-1"></i>
+            {% else %}
+              <i class="fa-solid fa-skull-crossbones me-1"></i>
+            {% endif %}
+            {{ scan.risk_classification }}
+          </span>
+        </div>
+      </div>
+
+      <!-- URL Metadata -->
+      <div class="col-md-8">
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-2 gap-2">
+          <span class="text-neon small fw-semibold text-uppercase">
+            <i class="fa-solid fa-radar me-1"></i>Scan Report #{{ scan.id }}
+          </span>
+          <span class="small text-muted-cyber">
+            <i class="fa-regular fa-clock me-1"></i>{{ scan.scanned_at }}
+          </span>
+        </div>
+        <div class="url-display mb-3">{{ scan.url }}</div>
+
+        <div class="row g-3">
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">Registered Domain</div>
+              <div class="fw-semibold font-mono text-break">{{ scan.domain }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">HTTPS Status</div>
+              <div class="fw-semibold">{{ scan.https_summary }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">IP-Based URL</div>
+              <div class="fw-semibold">{{ scan.ip_summary }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">Suspicious Keywords</div>
+              <div class="fw-semibold">{{ scan.keyword_summary }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">Subdomain / TLD</div>
+              <div class="fw-semibold font-mono small">{{ scan.subdomain }} / {{ scan.tld }}</div>
+            </div>
+          </div>
+          <div class="col-sm-6 col-lg-4">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="small text-muted-cyber">URL Structure</div>
+              <div class="fw-semibold">{{ scan.structure_summary }}</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Important Educational Disclaimer -->
+    <div class="alert alert-{{ scan.risk_color }} bg-opacity-10 border-{{ scan.risk_color }} border-opacity-25 mt-4 mb-0">
+      <i class="fa-solid fa-circle-info me-2"></i>
+      <strong>Important Notice:</strong> {{ scan.disclaimer }}
+    </div>
+  </div>
+
+  <!-- Interactive URL Anatomy Visualizer -->
+  <div class="glass-card p-4 mb-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+      <h2 class="h5 fw-bold mb-0">
+        <i class="fa-solid fa-sitemap text-neon me-2"></i>URL Anatomy Breakdown
+      </h2>
+      <small class="text-muted-cyber">Always verify the <strong class="text-neon">Registered Domain</strong> — attackers hide tricks in subdomains &amp; paths</small>
+    </div>
+    <div class="row g-2">
+      <div class="col-6 col-md-2">
+        <div class="anatomy-box anatomy-scheme">
+          <div class="anatomy-label">Scheme</div>
+          <div class="anatomy-value font-mono">{{ scan.scheme }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="anatomy-box anatomy-sub">
+          <div class="anatomy-label">Subdomain</div>
+          <div class="anatomy-value font-mono text-truncate" title="{{ scan.subdomain }}">{{ scan.subdomain }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="anatomy-box anatomy-domain">
+          <div class="anatomy-label">Registered Domain</div>
+          <div class="anatomy-value font-mono text-truncate" title="{{ scan.domain }}">{{ scan.domain }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-1">
+        <div class="anatomy-box anatomy-port">
+          <div class="anatomy-label">Port</div>
+          <div class="anatomy-value font-mono">{{ scan.port or 'Default' }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="anatomy-box anatomy-path">
+          <div class="anatomy-label">Path</div>
+          <div class="anatomy-value font-mono text-truncate" title="{{ scan.path }}">{{ scan.path }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-2">
+        <div class="anatomy-box anatomy-query">
+          <div class="anatomy-label">Query</div>
+          <div class="anatomy-value font-mono text-truncate" title="{{ scan.query or '(none)' }}">{{ scan.query or '(none)' }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed Indicator Checks -->
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="glass-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">
+          <i class="fa-solid fa-list-check text-neon me-2"></i>Security Indicator Breakdown
+        </h2>
+        <div class="d-flex flex-column gap-3">
+          {% for check in scan.checks %}
+            {% set badge_cls = 'pass' if check.status == 'PASS' else ('warn' if check.status == 'WARN' else ('fail' if check.status == 'FAIL' else 'info')) %}
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25">
+              <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-1">
+                <div class="fw-semibold">
+                  {% if check.status == 'PASS' %}
+                    <i class="fa-solid fa-circle-check text-success me-2"></i>
+                  {% elif check.status == 'WARN' %}
+                    <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>
+                  {% elif check.status == 'FAIL' %}
+                    <i class="fa-solid fa-circle-xmark text-danger me-2"></i>
+                  {% else %}
+                    <i class="fa-solid fa-circle-info text-neon me-2"></i>
+                  {% endif %}
+                  {{ check.name }}
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                  <span class="badge badge-status-{{ badge_cls }}">{{ check.status }}</span>
+                  <span class="badge bg-secondary bg-opacity-25 text-light font-mono">
+                    +{{ check.score_impact }} pts
+                  </span>
+                </div>
+              </div>
+              <p class="small text-muted-cyber mb-0">{{ check.details }}</p>
+            </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Security Recommendations -->
+    <div class="col-lg-4">
+      <div class="glass-card p-4 h-100">
+        <h2 class="h5 fw-bold mb-3">
+          <i class="fa-solid fa-user-shield text-neon me-2"></i>Security Recommendations
+        </h2>
+        <ul class="list-unstyled d-flex flex-column gap-3 mb-4">
+          {% for rec in scan.recommendations %}
+            <li class="d-flex gap-2 align-items-start small">
+              <i class="fa-solid fa-chevron-right text-neon mt-1"></i>
+              <span class="text-muted-cyber">{{ rec }}</span>
+            </li>
+          {% endfor %}
+        </ul>
+
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 small">
+          <div class="fw-semibold mb-2">Scoring Scale</div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-success">0 – 29</span>
+            <span>LOW RISK (Still verify domain)</span>
+          </div>
+          <div class="d-flex justify-content-between mb-1">
+            <span class="text-warning">30 – 59</span>
+            <span>SUSPICIOUS</span>
+          </div>
+          <div class="d-flex justify-content-between">
+            <span class="text-danger">60 – 100</span>
+            <span>HIGH RISK</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hidden Plaintext Report for Clipboard Copy -->
+  <pre id="reportTextData" class="d-none">
+FAKE LOGIN PAGE AWARENESS DETECTOR - SCAN REPORT
+Scan ID: #{{ scan.id }}
+Scanned At: {{ scan.scanned_at }}
+URL: {{ scan.url }}
+Domain: {{ scan.domain }}
+Risk Score: {{ scan.risk_score }}/100
+Classification: {{ scan.risk_classification }}
+
+Security Checks:
+{% for check in scan.checks %}- [{{ check.status }}] {{ check.name }} (+{{ check.score_impact }} pts): {{ check.details }}
+{% endfor %}
+Recommendations:
+{% for rec in scan.recommendations %}- {{ rec }}
+{% endfor %}
+Disclaimer: {{ scan.disclaimer }}
+  </pre>
+</div>
+{% endblock %}

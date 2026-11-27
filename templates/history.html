@@ -1,0 +1,149 @@
+{% extends "base.html" %}
+{% block title %}Scan History — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+    <div>
+      <h1 class="h2 fw-bold mb-1">
+        <i class="fa-solid fa-clock-rotate-left text-neon me-2"></i>Scan History
+      </h1>
+      <p class="text-muted-cyber mb-0">
+        Locally stored URL analyses in SQLite (passwords and login credentials are never stored).
+      </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+      <a href="{{ url_for('index') }}" class="btn btn-cyber btn-sm">
+        <i class="fa-solid fa-plus me-1"></i>New Scan
+      </a>
+      {% if scans %}
+        <a href="{{ url_for('export_history_csv') }}" class="btn btn-cyber-outline btn-sm">
+          <i class="fa-solid fa-file-csv me-1"></i>Export CSV
+        </a>
+        <form id="clearHistoryForm" action="{{ url_for('clear_history') }}" method="POST">
+          <button type="submit" class="btn btn-outline-danger btn-sm">
+            <i class="fa-solid fa-trash-can me-1"></i>Clear History
+          </button>
+        </form>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Summary KPI Row -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-md-3">
+      <div class="glass-card p-3">
+        <div class="small text-muted-cyber">Total Scans</div>
+        <div class="fs-3 fw-bold text-neon">{{ stats.total }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card p-3">
+        <div class="small text-muted-cyber">Low Risk</div>
+        <div class="fs-3 fw-bold text-success">{{ stats.low_risk }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card p-3">
+        <div class="small text-muted-cyber">Suspicious</div>
+        <div class="fs-3 fw-bold text-warning">{{ stats.suspicious }}</div>
+      </div>
+    </div>
+    <div class="col-6 col-md-3">
+      <div class="glass-card p-3">
+        <div class="small text-muted-cyber">High Risk</div>
+        <div class="fs-3 fw-bold text-danger">{{ stats.high_risk }}</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- History Table -->
+  <div class="glass-card p-3 p-md-4">
+    {% if scans %}
+      <!-- Live Search & Risk Filter -->
+      <div class="row g-2 mb-3 align-items-center">
+        <div class="col-md-6">
+          <div class="input-group input-group-sm">
+            <span class="input-group-text bg-dark border-secondary text-neon">
+              <i class="fa-solid fa-magnifying-glass"></i>
+            </span>
+            <input
+              type="text"
+              id="historySearchInput"
+              class="form-control bg-dark border-secondary text-light"
+              placeholder="Filter history by URL or domain..."
+            />
+          </div>
+        </div>
+        <div class="col-md-3">
+          <select id="historyRiskFilter" class="form-select form-select-sm bg-dark border-secondary text-light">
+            <option value="ALL">All Risk Levels</option>
+            <option value="LOW RISK">LOW RISK</option>
+            <option value="SUSPICIOUS">SUSPICIOUS</option>
+            <option value="HIGH RISK">HIGH RISK</option>
+          </select>
+        </div>
+        <div class="col-md-3 text-md-end small text-muted-cyber">
+          Showing <span id="historyVisibleCount">{{ scans|length }}</span> of {{ scans|length }} record(s)
+        </div>
+      </div>
+
+      <div class="table-responsive">
+        <table class="table table-cyber table-hover align-middle mb-0" id="historyTable">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Scanned URL</th>
+              <th>Domain</th>
+              <th>Score</th>
+              <th>Classification</th>
+              <th>Date &amp; Time</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for row in scans %}
+              {% set cls = 'success' if row.risk_classification == 'LOW RISK' else ('warning' if row.risk_classification == 'SUSPICIOUS' else 'danger') %}
+              <tr
+                data-url="{{ row.url|lower }}"
+                data-domain="{{ row.domain|lower }}"
+                data-risk="{{ row.risk_classification }}"
+              >
+                <td class="text-muted-cyber font-mono small">{{ row.id }}</td>
+                <td style="max-width: 300px;">
+                  <div class="text-truncate font-mono small" title="{{ row.url }}">{{ row.url }}</div>
+                </td>
+                <td class="font-mono small">{{ row.domain }}</td>
+                <td>
+                  <span class="fw-bold text-{{ cls }}">{{ row.risk_score }}</span><span class="text-muted-cyber small">/100</span>
+                </td>
+                <td>
+                  <span class="badge badge-risk-{{ cls }} rounded-pill">{{ row.risk_classification }}</span>
+                </td>
+                <td class="small text-muted-cyber text-nowrap">{{ row.scanned_at }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="{{ url_for('view_result', scan_id=row.id) }}" class="btn btn-cyber-outline btn-sm me-1">
+                    <i class="fa-solid fa-eye"></i> View
+                  </a>
+                  <a href="{{ url_for('download_pdf', scan_id=row.id) }}" class="btn btn-outline-secondary btn-sm" title="Download PDF">
+                    <i class="fa-solid fa-file-pdf"></i>
+                  </a>
+                </td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% else %}
+      <div class="text-center py-5">
+        <i class="fa-solid fa-shield-halved fa-3x text-muted-cyber mb-3"></i>
+        <h2 class="h5 fw-bold">No Scans Recorded Yet</h2>
+        <p class="text-muted-cyber mb-3">Run your first URL security scan to populate the history table.</p>
+        <a href="{{ url_for('index') }}" class="btn btn-cyber">
+          <i class="fa-solid fa-magnifying-glass me-2"></i>Scan a Website
+        </a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

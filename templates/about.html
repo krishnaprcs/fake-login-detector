@@ -1,0 +1,103 @@
+{% extends "base.html" %}
+{% block title %}About Project — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="text-center mb-5">
+    <span class="cyber-pill mb-2">
+      <i class="fa-solid fa-shield-halved"></i>Project Documentation
+    </span>
+    <h1 class="display-6 fw-bold">About Fake Login Page Awareness Detector</h1>
+    <p class="text-muted-cyber mx-auto" style="max-width: 720px;">
+      A full-stack defensive cybersecurity awareness application built with Python, Flask, SQLite,
+      and heuristic URL analysis.
+    </p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-bullseye text-neon me-2"></i>Project Introduction &amp; Objectives
+        </h2>
+        <p class="text-muted-cyber">
+          Credential phishing remains one of the leading causes of account compromise worldwide.
+          <strong>Fake Login Page Awareness Detector</strong> helps users evaluate unfamiliar login URLs
+          before interacting with them or entering sensitive credentials.
+        </p>
+        <ul class="text-muted-cyber mb-0 d-flex flex-column gap-2">
+          <li>Analyze URLs passively using multi-factor phishing heuristics without visiting target pages.</li>
+          <li>Classify URLs into clear risk tiers: <strong class="text-success">LOW RISK (0–29)</strong>, <strong class="text-warning">SUSPICIOUS (30–59)</strong>, and <strong class="text-danger">HIGH RISK (60–100)</strong>.</li>
+          <li>Educate users on phishing tactics, URL anatomy, and why HTTPS alone is insufficient.</li>
+          <li>Log anonymized scan summaries in SQLite while enforcing strict input validation and SSRF safeguards.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-layer-group text-neon me-2"></i>Technologies Used
+        </h2>
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="fw-semibold text-neon mb-1">Frontend</div>
+              <div class="small text-muted-cyber">HTML5, CSS3, JavaScript (ES6), Bootstrap 5, Font Awesome 6, SVG Risk Gauge</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="fw-semibold text-neon mb-1">Backend</div>
+              <div class="small text-muted-cyber">Python 3, Flask, Werkzeug, Python-Dotenv, Pure-Python PDF Report Export</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="fw-semibold text-neon mb-1">Detection Engine</div>
+              <div class="small text-muted-cyber">tldextract, ipaddress, Regex, Levenshtein Typosquatting, Optional Safe Browsing API</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+              <div class="fw-semibold text-neon mb-1">Database &amp; Security</div>
+              <div class="small text-muted-cyber">SQLite (scans.db), Parameterized Queries, CSP Headers, SSRF Protections</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Limitations & Future Scope -->
+  <div class="row g-4">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100 border-warning border-opacity-25">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-triangle-exclamation text-warning me-2"></i>Project Limitations
+        </h2>
+        <ul class="text-muted-cyber d-flex flex-column gap-2 mb-0">
+          <li><strong>Heuristic Estimates Only:</strong> A low score does not guarantee a site is benign—newly registered or compromised legitimate domains can appear clean structurally.</li>
+          <li><strong>Passive Inspection:</strong> For safety, the scanner does not download target HTML/JS or bypass login walls, so purely visual page clones on clean domains are not rendered.</li>
+          <li><strong>Static Local Threat List:</strong> Without a configured Google Safe Browsing API key, threat intelligence relies on the local educational IOC list.</li>
+          <li><strong>No WHOIS Age Query by Default:</strong> Domain registration age requires external WHOIS/RDAP network lookups not enabled in offline mode.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100 border-info border-opacity-25">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-rocket text-neon me-2"></i>Future Scope
+        </h2>
+        <ul class="text-muted-cyber d-flex flex-column gap-2 mb-0">
+          <li><strong>RDAP / WHOIS Domain Age Integration:</strong> Flag newly registered domains created within the last 30 days.</li>
+          <li><strong>Automated Threat Feed Sync:</strong> Periodic background updates from PhishTank, OpenPhish, and URLhaus feeds.</li>
+          <li><strong>Machine Learning URL Classifier:</strong> Combine lexical N-gram features with gradient-boosted classification alongside transparent heuristics.</li>
+          <li><strong>Browser Extension Companion:</strong> Real-time warning banner in Chrome/Edge before a user submits any password form on an unrecognized domain.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

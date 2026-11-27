@@ -1,0 +1,164 @@
+{% extends "base.html" %}
+{% block title %}Cybersecurity Awareness Guide — PhishGuard{% endblock %}
+
+{% block content %}
+<div class="container">
+  <div class="text-center mb-5">
+    <span class="cyber-pill mb-2">
+      <i class="fa-solid fa-graduation-cap"></i>Educational Cybersecurity Module
+    </span>
+    <h1 class="display-6 fw-bold">Phishing &amp; Fake Login Page Awareness</h1>
+    <p class="text-muted-cyber mx-auto" style="max-width: 720px;">
+      Learn how attackers craft deceptive login links, why visual familiarity cannot be trusted,
+      and practical habits to safeguard your accounts.
+    </p>
+  </div>
+
+  <!-- Core Concepts Grid -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-6">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="icon-box"><i class="fa-solid fa-fish-fins"></i></div>
+          <h2 class="h4 fw-bold mb-0">What Is Phishing?</h2>
+        </div>
+        <p class="text-muted-cyber mb-0">
+          Phishing is a social engineering attack where cybercriminals send fraudulent emails, SMS messages,
+          or social media DMs pretending to be a trusted bank, university, courier, or tech company. Their goal
+          is to create urgency—such as <em>"Your account will be suspended in 24 hours"</em>—to push you into clicking a malicious link.
+        </p>
+      </div>
+    </div>
+
+    <div class="col-md-6">
+      <div class="glass-card p-4 h-100">
+        <div class="d-flex align-items-center gap-3 mb-3">
+          <div class="icon-box icon-box-danger"><i class="fa-solid fa-mask"></i></div>
+          <h2 class="h4 fw-bold mb-0">What Is a Fake Login Page?</h2>
+        </div>
+        <p class="text-muted-cyber mb-0">
+          A fake login page (credential harvester) visually copies the branding, logo, and form layout of an
+          authentic sign-in portal such as Microsoft 365, Google, PayPal, or net-banking. When a victim types
+          their username, password, or OTP, the data is sent directly to the attacker's server instead of the real company.
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- How Attackers Trick Users & HTTPS Myth -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-user-secret text-neon me-2"></i>How Attackers Trick Users
+        </h2>
+        <ul class="d-flex flex-column gap-3 text-muted-cyber mb-0">
+          <li><strong class="text-white">Subdomain Deception:</strong> Placing a trusted name at the start, e.g. <code>paypal.com.verify-user.tk</code>, where the true domain is <code>verify-user.tk</code>.</li>
+          <li><strong class="text-white">Typosquatting &amp; Homographs:</strong> Swapping characters like <code>paypa1.com</code>, <code>rnicrosoft.com</code>, or Unicode Punycode letters (<code>xn--</code>).</li>
+          <li><strong class="text-white">URL Shorteners:</strong> Hiding malicious destinations behind <code>bit.ly</code> or <code>tinyurl.com</code> links in SMS alerts.</li>
+          <li><strong class="text-white">@ Symbol Redirection:</strong> Using <code>https://trustedbank.com@evil-host.com</code>, where browsers connect to <code>evil-host.com</code>.</li>
+          <li><strong class="text-white">Raw IP Hosting:</strong> Hosting cloned pages on bare IP addresses like <code>http://203.0.113.45/login</code> to bypass domain reputation checks.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="col-lg-6">
+      <div class="glass-card p-4 h-100 border-warning border-opacity-25">
+        <h2 class="h4 fw-bold mb-3">
+          <i class="fa-solid fa-lock-open text-warning me-2"></i>Why HTTPS Alone Does Not Guarantee Safety
+        </h2>
+        <p class="text-muted-cyber">
+          A green or closed padlock icon in your browser <strong>only means the connection is encrypted</strong> between
+          your device and the server you are visiting. It does <strong>not</strong> verify that the website belongs to a legitimate organization.
+        </p>
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-warning border-opacity-25 mb-3">
+          <div class="small text-warning fw-semibold mb-1">Key Takeaway:</div>
+          <div class="small text-muted-cyber">
+            Free Certificate Authorities allow anyone who registers a lookalike domain (e.g., <code>secure-login-update.xyz</code>)
+            to obtain a valid HTTPS certificate within minutes. An encrypted connection to a thief is still unsafe!
+          </div>
+        </div>
+        <h3 class="h6 fw-bold">How to Identify Fake Login Pages</h3>
+        <ul class="small text-muted-cyber mb-0">
+          <li>Always read the domain name immediately to the left of the first single slash (<code>/</code>).</li>
+          <li>Check for misspelled brands, extra hyphens, or unusual TLDs (<code>.tk</code>, <code>.ml</code>, <code>.xyz</code>).</li>
+          <li>Watch for urgent threats demanding immediate password or KYC verification.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <!-- Practical Educational Examples Table -->
+  <div class="glass-card p-4 mb-4">
+    <h2 class="h4 fw-bold mb-3">
+      <i class="fa-solid fa-code-compare text-neon me-2"></i>Practical Educational Examples
+    </h2>
+    <div class="table-responsive">
+      <table class="table table-cyber align-middle mb-0">
+        <thead>
+          <tr>
+            <th>Attack Technique</th>
+            <th>Suspicious Example URL</th>
+            <th>Why It Is Dangerous</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><span class="badge badge-risk-danger">Subdomain Spoof</span></td>
+            <td class="font-mono small text-danger">https://login.microsoft.com.auth-check.xyz/</td>
+            <td class="small text-muted-cyber">Actual registered domain is <code>auth-check.xyz</code>, not <code>microsoft.com</code>.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-risk-danger">Typosquatting</span></td>
+            <td class="font-mono small text-danger">https://paypa1-support-verify.tk/signin</td>
+            <td class="small text-muted-cyber">Replaces letter <code>l</code> with digit <code>1</code> and uses high-risk <code>.tk</code> TLD.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-risk-danger">Raw IP + HTTP</span></td>
+            <td class="font-mono small text-danger">http://198.51.100.24/webscr/login.php</td>
+            <td class="small text-muted-cyber">Unencrypted HTTP on a raw IP address with phishing path keywords.</td>
+          </tr>
+          <tr>
+            <td><span class="badge badge-risk-warning">Userinfo @ Trick</span></td>
+            <td class="font-mono small text-warning">https://accounts.google.com@phish-site.top/</td>
+            <td class="small text-muted-cyber">Everything before <code>@</code> is treated as username; browser visits <code>phish-site.top</code>.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Password Protection Checklist -->
+  <div class="glass-card p-4">
+    <h2 class="h4 fw-bold mb-3">
+      <i class="fa-solid fa-key text-success me-2"></i>How to Protect Your Passwords
+    </h2>
+    <div class="row g-3">
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+          <h3 class="h6 fw-bold text-success">Use a Password Manager</h3>
+          <p class="small text-muted-cyber mb-0">
+            Password managers match the exact registered domain and automatically refuse to autofill your password on lookalike phishing sites.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+          <h3 class="h6 fw-bold text-success">Enable Phishing-Resistant MFA</h3>
+          <p class="small text-muted-cyber mb-0">
+            Use FIDO2 / Passkeys or authenticator apps instead of SMS OTPs whenever supported, and never share one-time codes.
+          </p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="p-3 rounded-3 bg-dark bg-opacity-50 border border-secondary border-opacity-25 h-100">
+          <h3 class="h6 fw-bold text-success">Use Bookmarks for Banking</h3>
+          <p class="small text-muted-cyber mb-0">
+            Never log into financial or email accounts via links inside messages—open a saved bookmark or type the official domain manually.
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
